@@ -3,1839 +3,213 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F6F2E9">
   <title>03 自由目標｜自由倒數｜試算工具</title>
   <style>
     :root {
       --bg: #F6F2E9;
-      --card: #FBFCF9;
-      --green: #6F8F78;
-      --green-dark: #587161;
-      --green-light: #E7F0E9;
-      --text: #344139;
-      --muted: #7C8780;
-      --border: rgba(94, 128, 107, 0.15);
-      --bg: #F7F4EE;
-      --card: #FFFEFB;
-      --green: #6F8B78;
-      --green-dark: #4E6858;
-      --green-light: #E9F0EA;
-      --text: #35423B;
-      --muted: #78827C;
-      --border: rgba(91, 119, 101, 0.16);
-      --gold: #F4E9CF;
-      --coral: #C9826C;
-      --blue: #819BA8;
-      --lavender: #9387A7;
-      --white: #FFFFFF;
-      --shadow: 0 8px 24px rgba(72, 91, 79, 0.08);
-      --shadow: 0 9px 25px rgba(78, 94, 82, 0.08);
+      --paper: #FFFDF8;
+      --accent: #5E806B;
+      --accent-dark: #29483B;
+      --accent-soft: #E4EEE7;
+      --text: #2D3934;
+      --muted: #748078;
+      --border: rgba(83, 111, 97, .15);
+      --peach: #C9826C;
+      --shadow: 0 16px 38px rgba(59, 76, 67, .09), 0 3px 10px rgba(59, 76, 67, .04);
     }
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
       color: var(--text);
-      font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Noto Sans TC",
-        "PingFang TC",
-        "Microsoft JhengHei",
-        sans-serif;
-      line-height: 1.6;
-    }
-    button,
-    input,
-    select {
-      font: inherit;
-    }
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-    .page {
-      width: min(100% - 28px, 620px);
-      margin: 0 auto;
-      padding: 28px 0 34px;
-    }
-    /* ---------- Brand ---------- */
-    .brand {
-      text-align: center;
-    }
-    .brand-title {
-      color: var(--green-dark);
-      font-size: clamp(20px, 5.4vw, 27px);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      line-height: 1.3;
-    }
-    /* ---------- Progress ---------- */
-    .progress-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-      margin-bottom: 18px;
-    }
-    .progress-dots .dot {
-      display: block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #D6DDD8;
-      text-decoration: none;
-      transition:
-        transform 0.18s ease,
-        background 0.18s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .progress-dots .dot.active {
-      background: var(--green);
-      transform: scale(1.25);
-    }
-    .progress-dots .dot:hover {
-      transform: scale(1.3);
-    }
-    /* ---------- Page Header ---------- */
-    .page-heading {
-      margin-top: 13px;
-      text-align: center;
-    }
-    .step-number {
-      color: var(--green);
-      font-size: clamp(17px, 4.5vw, 21px);
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      line-height: 1.2;
-    }
-    .page-title {
-      margin-top: 2px;
-      color: var(--green-dark);
-      font-size: clamp(29px, 8vw, 39px);
-      font-weight: 850;
-      line-height: 1.2;
-      letter-spacing: 0.02em;
-    }
-    .page-subtitle {
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: clamp(14px, 3.8vw, 17px);
-      font-weight: 500;
-      line-height: 1.5;
-      letter-spacing: 0.02em;
-    }
-    /* ---------- Section Card ---------- */
-    .form-card {
-      margin-top: 15px;
-      padding: 20px 17px 18px;
-      border-radius: 27px;
-      background: linear-gradient(
-        145deg,
-        #FBFCF9,
-        #F1F5F0
-        #FFFEFB,
-        #F8F6F0
-      );
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-    .section-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .section-description {
-      margin: 5px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    /* ---------- Mode Selection ---------- */
-    .mode-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
-      margin-top: 17px;
-    }
-    .mode-option {
-      position: relative;
-    }
-    .mode-option input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .mode-label {
-      display: block;
-      height: 100%;
-      padding: 17px 16px;
-      padding: 17px 14px;
-      border-radius: 20px;
-      background: #FFFFFF;
-      border: 1.5px solid #DCE4DE;
-      border-top: 4px solid var(--coral);
-      cursor: pointer;
-      transition:
-        border-color 0.18s ease,
-        background 0.18s ease,
-        box-shadow 0.18s ease,
-        transform 0.18s ease;
-    }
-    .mode-option:nth-child(2) .mode-label {
-      border-top-color: var(--blue);
-    }
-    .mode-option input:checked + .mode-label {
-      border-color: var(--green);
-      border-top-color: var(--coral);
-      background: #FFF5F0;
-    }
-    .mode-option:nth-child(2) input:checked + .mode-label {
-      border-color: var(--blue);
-      border-top-color: var(--blue);
-      background: #F0F6F8;
-    }
-    .mode-label:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 9px 22px rgba(94, 128, 107, 0.13);
-    }
-    .mode-option input:checked + .mode-label {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px rgba(94, 128, 107, 0.16);
-    }
-    .mode-option input:checked + .mode-label::after {
-      content: "✓ 已選擇";
-      display: inline-block;
-      margin: 12px 0 0 27px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #D7E9DB;
-      color: var(--green-dark);
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .mode-option input:checked + .mode-label {
-      border-color: var(--green);
-      background: var(--green-light);
-      box-shadow: 0 5px 15px rgba(94, 128, 107, 0.10);
-    }
-    .mode-option:nth-child(1) input:checked + .mode-label {
-      border-color: var(--coral);
-      border-top-color: var(--coral);
-      background: #FFF5F0;
-    }
-    .mode-option:nth-child(2) input:checked + .mode-label {
-      border-color: var(--blue);
-      border-top-color: var(--blue);
-      background: #F0F6F8;
-    }
-    .mode-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .mode-radio {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid #C8D2CB;
-      background: #FFFFFF;
-      flex: 0 0 auto;
-    }
-    .mode-option input:checked + .mode-label .mode-radio {
-      border-color: var(--green);
-      border-color: var(--coral);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background:
-        radial-gradient(
-          circle,
-          var(--green) 0 5px,
-          transparent 5.5px
-        );
-    }
-    .mode-option:nth-child(2) input:checked + .mode-label .mode-radio {
-      border-color: var(--blue);
-      background: radial-gradient(circle, var(--blue) 0 5px, transparent 5.5px);
-    }
-    .mode-description {
-      margin: 9px 0 0 27px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.65;
-    }
-    /* ---------- Personal Info ---------- */
-    .info-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 17px;
-    }
-    .info-box {
-      padding: 13px 14px;
-      border-radius: 17px;
-      background: #F4F7F3;
-      border: 1px solid rgba(94, 128, 107, 0.10);
-      background: #F7F2E8;
-      border: 1px solid rgba(206, 164, 102, 0.24);
-    }
-    .info-box:nth-child(2) {
-      background: #F1EFF7;
-      border-color: rgba(149, 136, 180, 0.22);
-    }
-    .info-label {
-      display: block;
-      margin-bottom: 3px;
-      color: var(--muted);
-      font-size: 12px;
-      font-size: 14px;
-      font-weight: 650;
-    }
-    .info-value {
-      font-size: 16px;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .info-date-input {
-      width: 100%;
-      min-height: 38px;
-      border: 1px solid #D6DFD8;
-      border-radius: 11px;
-      padding: 4px 8px;
-      background: #FFFFFF;
-      color: var(--text);
-      font: inherit;
-    }
-    .info-date-input.is-example {
-      color: #A5ADA7;
-    }
-    .unit-input {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .unit-input .field-input {
-      flex: 1;
-      width: auto;
-      min-width: 0;
-    }
-    .field-unit {
-      flex: 0 0 auto;
-      color: var(--muted);
-      font-weight: 750;
-    }
-    /* ---------- Fields ---------- */
-    .field-group {
-      margin-top: 16px;
-    }
-    .field-label {
-      display: block;
-      margin-bottom: 7px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .field-note {
-      margin: -2px 0 7px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-    .field-input,
-    .field-select {
-      width: 100%;
-      min-height: 48px;
-      padding: 0 14px;
-      border-radius: 15px;
-      border: 1px solid #D6DFD8;
-      background: #FFFFFF;
-      color: var(--text);
-      outline: none;
-      transition:
-        border-color 0.18s ease,
-        box-shadow 0.18s ease;
-    }
-    .field-input:focus,
-    .field-select:focus {
-      border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(111, 143, 120, 0.10);
-    }
-    .field-input::placeholder {
-      color: #A5ADA7;
-    }
-    .money-wrap {
-      position: relative;
-    }
-    .money-wrap .field-input {
-      padding-left: 14px;
-    }
-    .money-prefix {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-weight: 700;
-      pointer-events: none;
-    }
-    .age-plan-box {
-      margin: 18px 0 22px;
-      padding: 17px;
-      border: 1px solid rgba(111, 139, 120, 0.22);
-      border-radius: 22px;
-      background: linear-gradient(135deg, #EEF3EE, #F8F3E9);
-    }
-    .age-plan-fields .field-group {
-      margin-top: 0;
-      padding: 11px;
-      border: 1px solid rgba(111, 139, 120, 0.14);
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.85);
-    }
-    .age-plan-box .field-input {
-      min-height: 43px;
-      padding: 0 10px;
-      border-radius: 12px;
-    }
-    .monthly-planning-box {
-      margin-top: 18px;
-      padding: 17px;
-      border: 1px solid rgba(129, 155, 168, 0.24);
-      border-radius: 23px;
-      background: linear-gradient(145deg, #EFF5F6, #F8F5EE);
-      box-shadow: 0 7px 18px rgba(72, 91, 79, 0.06);
-    }
-    .monthly-planning-box .field-group {
-      margin-top: 13px;
-    }
-    .monthly-planning-box .field-label {
-      font-size: 15px;
-    }
-    .monthly-planning-box .field-input {
-      font-size: 15px;
-    }
-    .monthly-planning-box .field-input::placeholder {
-      font-size: 14px;
-    }
-    .expense-grid {
-      margin-top: 17px;
-      align-items: start;
-    }
-    .expense-grid .field-group {
-      min-width: 0;
-      margin-top: 0;
-    }
-    .expense-grid .field-label {
-      min-height: 42px;
-      font-size: 15px;
-      line-height: 1.45;
-    }
-    .expense-grid .field-input {
-      padding: 0 9px;
-      font-size: 15px;
-    }
-    .two-column {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    /* ---------- Return Choice ---------- */
-    .return-rate-group {
-      margin-top: 28px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(94, 128, 107, 0.16);
-    }
-    .return-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .return-option {
-      position: relative;
-    }
-    .return-option input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .return-label {
-      display: block;
-      padding: 13px 12px;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-      border-radius: 16px;
-      border: 1.5px solid #D7E0D9;
-      background: #FFFFFF;
-      text-align: center;
-      cursor: pointer;
-      transition:
-        border-color 0.18s ease,
-        background 0.18s ease;
-        background 0.18s ease,
-        transform 0.18s ease,
-        box-shadow 0.18s ease;
-    }
-    .return-label:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 7px 16px rgba(72, 91, 79, 0.10);
-    }
-    .return-option input:checked + .return-label {
-      border-color: var(--green);
-      background: var(--green-light);
-      box-shadow: 0 8px 18px rgba(94, 128, 107, 0.14);
-      transform: translateY(-2px);
-    }
-    .return-option:nth-child(1) input:checked + .return-label {
-      border-color: var(--coral);
-      background: #FFF5F0;
-    }
-    .return-option:nth-child(2) input:checked + .return-label {
-      border-color: var(--blue);
-      background: #F0F6F8;
-    }
-    .return-name {
-      display: block;
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .return-value {
-      display: block;
-      margin-top: 2px;
-      color: var(--green-dark);
-      font-size: 18px;
-      font-weight: 800;
-    }
-    /* ---------- Calculation Box ---------- */
-    .monthly-total-box {
-      margin-top: 14px;
-      margin-bottom: 10px;
-      background: linear-gradient(135deg, #FFF3E9, #FBF5EC);
-      border-color: rgba(201, 130, 108, 0.24);
-    }
-    .monthly-total-box .calculation-title {
-      color: #9E6654;
-    }
-    .calculation-box {
-      margin-top: 17px;
-      padding: 17px;
-      border-radius: 20px;
-      background: linear-gradient(
-        145deg,
-        #E7F0E9,
-        #F3F7F1
-        #EDF3ED,
-        #F7F8F3
-      );
-      border: 1px solid rgba(94, 128, 107, 0.13);
-      border: 1px solid rgba(91, 119, 101, 0.15);
-    }
-    .calculation-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--green-dark);
-    }
-    .calculation-main {
-      margin-top: 8px;
-      font-size: 25px;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: 0.01em;
-    }
-    .calculation-note {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .target-box {
-      margin-top: 13px;
-      padding: 17px;
-      border-radius: 20px;
-      background: #FFFFFF;
-      border: 1px solid rgba(94, 128, 107, 0.13);
-      margin-top: 16px;
-      padding: 20px 17px 17px;
-      border-radius: 23px;
-      background: linear-gradient(145deg, #FFF2E7, #FBF6EC);
-      border: 1px solid rgba(201, 130, 108, 0.25);
-      box-shadow: 0 8px 22px rgba(120, 92, 87, 0.08);
-      text-align: center;
-    }
-    .target-label {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.78);
-      color: #936B5C;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-    }
-    .target-value {
-      margin-top: 4px;
-      font-size: 28px;
-      margin-top: 8px;
-      font-size: clamp(29px, 7.5vw, 36px);
-      font-weight: 850;
-      color: var(--green-dark);
-      word-break: break-word;
-    }
-    .target-rule {
-      margin-top: 5px;
-.target-method {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-      padding: 9px 11px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(91, 119, 101, 0.12);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .target-method-label {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .target-note {
-      margin: 9px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.5;
-    }
-    /* ---------- Hidden ---------- */
-    .hidden {
-      display: none !important;
-    }
-    /* ---------- Navigation ---------- */
-    .navigation {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin-top: 18px;
-    }
-    .nav-button {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 51px;
-      padding: 0 16px;
-      border-radius: 17px;
-      font-size: 14px;
-      font-weight: 800;
-      transition:
-        transform 0.18s ease,
-        box-shadow 0.18s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .nav-button:active {
-      transform: scale(0.98);
-    }
-    .back-button {
-      background: #E8ECE8;
-      color: #66716A;
-      border: 1px solid #D9DFDA;
-      background: #EAEDE9;
-      color: #5E6A62;
-      border: 1px solid #D9E0DA;
-    }
-    .next-button {
-      background: var(--green);
-      color: #FFFFFF;
-      box-shadow: 0 7px 16px rgba(94, 128, 107, 0.18);
-    }
-    /* ---------- Footer ---------- */
-    .footer {
-      margin-top: 10px;
-      padding-top: 0;
-      text-align: center;
-      color: #89938D;
-      font-size: 11px;
-      letter-spacing: 0.05em;
-    }
-    /* ---------- Mobile ---------- */
-    @media (max-width: 430px) {
-      .page {
-        width: min(100% - 22px, 620px);
-        padding-top: 23px;
+        radial-gradient(circle at 92% 4%, rgba(218, 231, 222, .7) 0, rgba(218, 231, 222, .25) 12%, transparent 27%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+        [aria-invalid="true"] { border-color: #C66D5D !important; box-shadow: 0 0 0 3px rgba(198,109,93,.12); }
+    .info-grid, .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .paired-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+    .paired-cards > .form-card { margin-top: 15px; }
+    .info-grid { margin-top: 15px; }
+    .info-box { min-width: 0; padding: 13px 14px; border: 1px solid rgba(116, 136, 154, .14); border-radius: 17px; background: #F3F6F7; }
+    .info-box:nth-child(2) { background: #F5F1EA; border-color: rgba(201, 130, 108, .18); }
+    .info-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .info-value { color: var(--text); font-size: 18px; font-weight: 750; }
+    .info-date-input { width: 100%; min-height: 39px; padding: 4px 8px; border: 1px solid #D6DFD8; border-radius: 11px; background: #FFF; color: var(--text); }
+    .info-date-input.is-example { color: #A5ADA7; }
+    .field-group { min-width: 0; margin-top: 15px; }
+    .field-label { display: block; margin: 0 0 7px; color: var(--text); font-size: 14px; font-weight: 700; }
+    .field-note { margin: -2px 0 7px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .field-input, .field-select { width: 100%; min-height: 47px; padding: 0 13px; border: 1px solid #D6DFD8; border-radius: 14px; outline: none; background: #FFF; color: var(--text); transition: border-color .18s ease, box-shadow .18s ease; }
+    .field-input:focus, .field-select:focus, .info-date-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(116, 136, 154, .12); outline: none; }
+    .field-input::placeholder { color: #A5ADA7; }
+    .money-wrap, .unit-input { display: flex; align-items: center; gap: 9px; }
+    .money-prefix, .field-unit { flex: 0 0 auto; color: var(--muted); font-size: 14px; font-weight: 750; }
+    .money-wrap .field-input, .unit-input .field-input { flex: 1; min-width: 0; }
+    .retirement-panel { margin-top: 17px; padding: 16px; border: 1px solid rgba(83, 111, 97, .18); border-radius: 21px; background: linear-gradient(145deg, #EAF2EB, #F8F7F0); }
+    .retirement-panel .section-title { font-size: 18px; }
+    .retirement-panel .section-description { margin-top: 4px; }
+    .age-plan-box { margin-top: 15px; padding: 14px; border: 1px solid rgba(201, 163, 105, .25); border-radius: 17px; background: #F8F2E6; }
+    .age-plan-box .field-group { margin-top: 0; }
+    .age-plan-box .field-input { min-height: 43px; }
+    .semi-planning-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; margin-top: 15px; }
+    .detail-card { min-width: 0; padding: 14px; border: 1px solid rgba(83, 111, 97, .14); border-radius: 18px; background: rgba(255,255,255,.82); }
+    .detail-card.time-card { border-color: rgba(82, 114, 122, .24); background: linear-gradient(145deg, #E5EEF0, #F3F7F6); }
+    .detail-card.income-card { background: linear-gradient(145deg, #EAF0F4, #F6F7F3); }
+    .detail-card.expense-card { margin-top: 12px; background: linear-gradient(145deg, #F8F2E6, #FBF8F0); }
+    .detail-card.assumption-card { margin-top: 12px; background: linear-gradient(145deg, #F1F5F1, #F8F8F3); }
+    .detail-title { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--accent-dark); font-size: 15px; font-weight: 800; }
+    .detail-number { display: inline-grid; place-items: center; width: 23px; height: 23px; border-radius: 50%; background: #FFF; color: var(--accent); font-size: 11px; }
+    .detail-card .field-group { margin-top: 12px; }
+    .detail-card .field-group:first-of-type { margin-top: 10px; }
+    .detail-card .field-label { line-height: 1.45; }
+    .detail-card .field-note { margin-top: -2px; }
+    .expense-grid { margin-top: 10px; }
+    .expense-grid .field-group { margin-top: 0; }
+    .assumption-card .return-rate-group { margin: 0; padding: 0; border: 0; }
+    .results-section { margin-top: 15px; }
+    .results-section > .detail-title { margin-bottom: 10px; }
+    .results-section .results-grid { margin-top: 0; }
+    .expense-grid { margin-top: 14px; align-items: start; column-gap: 12px; row-gap: 0; }
+    .expense-grid .field-group { display: contents; margin-top: 0; }
+    .expense-grid .field-label { min-height: 0; margin-bottom: 7px; line-height: 1.45; }
+    .expense-grid .field-input { grid-row: 2; height: 48px; }
+    .expense-grid .field-group:first-child .field-label,
+    .expense-grid .field-group:first-child .field-input { grid-column: 1; }
+    .expense-grid .field-group:first-child .field-label { grid-row: 1; }
+    .expense-grid .field-group:last-child .field-label,
+    .expense-grid .field-group:last-child .field-input { grid-column: 2; }
+    .expense-grid .field-group:last-child .field-label { grid-row: 1; }
+    .return-rate-group { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(116, 136, 154, .16); }
+    .return-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 9px; }
+    .return-option { position: relative; }
+    .return-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .return-label { display: block; padding: 12px; border: 1.5px solid #D7E0D9; border-radius: 15px; background: #FFF; text-align: center; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease; }
+    .return-option input:checked + .return-label { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 7px 16px rgba(72, 91, 79, .1); }
+    .return-option input:focus-visible + .return-label { outline: 3px solid rgba(116, 136, 154, .25); outline-offset: 2px; }
+    .return-name, .return-value { display: block; }
+    .return-name { color: var(--text); font-size: 14px; font-weight: 800; }
+    .return-value { margin-top: 2px; color: var(--accent-dark); font-size: 18px; font-weight: 800; }
+    .results-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 15px; }
+    .calculation-box { min-width: 0; padding: 14px; border: 1px solid rgba(83, 111, 97, .15); border-radius: 17px; background: #EAF2EB; }
+    .calculation-box.monthly-total-box { background: #F8F2EA; border-color: rgba(201, 130, 108, .18); }
+    .calculation-title { margin: 0; color: var(--muted); font-size: 13px; font-weight: 750; }
+    .calculation-main { margin-top: 6px; color: var(--text); font-size: clamp(19px, 5vw, 24px); font-weight: 800; word-break: break-word; }
+    .calculation-note { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .target-box { margin-top: 13px; padding: 18px 15px; border: 1px solid rgba(201, 130, 108, .25); border-radius: 21px; background: linear-gradient(145deg, #FFF3EA, #FBF6ED); text-align: center; }
+    .target-label { display: inline-block; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.82); color: #936B5C; font-size: 13px; font-weight: 800; }
+    .target-value { margin-top: 7px; color: var(--accent-dark); font-size: clamp(29px, 7.5vw, 36px); font-weight: 850; word-break: break-word; }
+    .target-method { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 9px 11px; border: 1px solid rgba(91,119,101,.12); border-radius: 14px; background: rgba(255,255,255,.82); color: var(--text); font-size: 13px; font-weight: 700; }
+    .target-method-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       }
-      .page-number {
-        font-size: 25px;
-      }
-      .form-card {
-        padding: 18px 15px 17px;
-        border-radius: 24px;
-      }
-      .info-grid,
-      .two-column {
-        gap: 8px;
-      }
-      .target-value {
-        font-size: 25px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <main class="page">
-    <!-- ---------- Brand ---------- -->
-    <div class="brand">
-      <div class="brand-title">自由倒數｜試算工具</div>
-    </div>
-    <!-- ---------- Progress ---------- -->
-    <nav class="progress-dots" aria-label="頁面進度">
-      <a
-        href="basic.html"
-        class="dot"
-        aria-label="基本資料"
-      ></a>
-      <a
-        href="finance.html"
-        class="dot"
-        aria-label="財務資料"
-      ></a>
-      <a
-        href="goal.html"
-        class="dot active"
-        aria-label="自由目標"
-        aria-current="page"
-      ></a>
-      <a
-        href="countdown.html"
-        class="dot"
-        aria-label="自由倒數"
-      ></a>
-    </nav>
-    <!-- ---------- Page Header ---------- -->
-    <div class="page-heading">
-      <div class="step-number">03</div>
-      <div class="page-title">自由目標</div>
-      <div class="page-subtitle">先定義，什麼是你想要的自由</div>
-    </div>
-    <!-- =========================================================
-         01. 選擇自由階段
-    ========================================================== -->
-    <section class="form-card">
-      <h2 class="section-title">我的自由目標</h2>
-      <p class="section-description">先選擇您想達成的人生階段</p>
-      <p class="section-description">
-        先選擇您想達成的人生階段
-      </p>
-      <div class="mode-grid">
-        <!-- 完全退休 -->
-        <div class="mode-option">
-          <input
-            type="radio"
-            id="fullRetirement"
-            name="retirementMode"
-            value="full"
-          >
-          <label
-            for="fullRetirement"
-            class="mode-label"
-          >
-          <label for="fullRetirement" class="mode-label">
-            <div class="mode-title">
-              <span class="mode-radio"></span>
-              <span>完全退休</span>
-            </div>
-            <p class="mode-description">
-              不再依靠工作收入<br>
-              由累積的資產支應生活
-            </p>
-          </label>
-        </div>
-        <!-- 半退休 -->
-        <div class="mode-option">
-          <input
-            type="radio"
-            id="semiRetirement"
-            name="retirementMode"
-            value="semi"
-          >
-          <label
-            for="semiRetirement"
-            class="mode-label"
-          >
-          <label for="semiRetirement" class="mode-label">
-            <div class="mode-title">
-              <span class="mode-radio"></span>
-              <span>半退休</span>
-            </div>
-            <p class="mode-description">
-              減少工作量，保留部分工作收入<br>
-              少工作一點，保留部分收入<br>
-              由工作收入和資產一起支應生活
-            </p>
-          </label>
-        </div>
-      </div>
-    </section>
-    <!-- =========================================================
-         02. 個人資料
-    ========================================================== -->
-    <section class="form-card">
-      <h2 class="section-title">您的基本資料</h2>
-      <p class="section-description">
-        生日從 01 基本資料帶入；在這裡修改也會同步更新
-      </p>
-      <div class="info-grid">
-        <div class="info-box">
-          <label class="info-label" for="basicBirthDateInput">出生年月日（可修改）</label>
-          <input
-            class="info-date-input is-example"
-            id="basicBirthDateInput"
-            type="date"
-            aria-label="出生年月日，可在這裡修改"
-          >
-        </div>
-        <div class="info-box">
-          <span class="info-label">目前年齡</span>
-          <span
-            class="info-value"
-            id="currentAgeDisplay"
-          >—</span>
-        </div>
-      </div>
-    </section>
-    <!-- 退休後固定收入，完全退休與半退休共用 -->
-    <section class="form-card">
-      <h2 class="section-title">退休後其他固定收入</h2>
-      <p class="section-description">
-        例如租金或年金；沒有就填 0。不要填已算在投資資產裡的配息或利息。
-      </p>
-      <div class="field-group">
-        <label class="field-label" for="otherRetirementIncome">每月其他固定收入 NT$</label>
-        <div class="money-wrap">
-          <input
-            id="otherRetirementIncome"
-            class="field-input money-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="例如：0"
-          >
-        </div>
-      </div>
-    </section>
-    <!-- =========================================================
-         03. 完全退休設定
-    ========================================================== -->
-    <section
-      class="form-card"
-      id="fullRetirementSection"
-    >
-      <h2 class="section-title">完全退休設定</h2>
-      <h2 class="section-title">規劃你的退休生活</h2>
-      <p class="section-description">
-        設定您希望完全離開工作的時間與生活需求
-        不再依靠工作收入，看看需要準備多少資產，才能過想要的生活。
-      </p>
-      <!-- 退休年齡 / 預計壽命 -->
-      <!-- 退休時間規劃 -->
-      <div class="two-column">
-        <div class="field-group">
-          <label
-            class="field-label"
-            for="fullRetirementAge"
-          >
-            預計退休年齡
-          </label>
-          <div class="unit-input">
-<input
-            id="fullRetirementAge"
-            class="field-input"
-            type="number"
-            inputmode="numeric"
-            min="18"
-            max="100"
-            placeholder="例如：60"
-          >
-<span class="field-unit">歲</span>
-</div>
-      <div class="age-plan-box">
-        <div class="two-column age-plan-fields">
-          <div class="field-group">
-            <label class="field-label" for="fullRetirementAge">預計退休年齡</label>
-            <div class="unit-input">
-              <input id="fullRetirementAge" class="field-input" type="number" inputmode="numeric" min="18" max="100" placeholder="例如：60">
-              <span class="field-unit">歲</span>
-            </div>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="fullLifeExpectancy">預計壽命</label>
-            <div class="unit-input">
-              <input id="fullLifeExpectancy" class="field-input" type="number" inputmode="numeric" min="40" max="120" placeholder="例如：85">
-              <span class="field-unit">歲</span>
-            </div>
-          </div>
-        </div>
-      </div>
-        <div class="field-group">
-<div class="monthly-planning-box">
-          <label
-            class="field-label"
-            for="fullLifeExpectancy"
-          >
-            預計壽命
-          </label>
-          <p class="field-note">04 會用來顯示預計退休生活幾年</p>
-      <div class="two-column expense-grid">
-          <div class="unit-input">
-<input
-            id="fullLifeExpectancy"
-            class="field-input"
-            type="number"
-            inputmode="numeric"
-            min="40"
-            max="120"
-            placeholder="例如：85"
-          >
-<span class="field-unit">歲</span>
-</div>
-        </div>
-      </div>
-      <!-- 基本生活費 -->
-      <div class="field-group">
-        <label
-          class="field-label"
-          for="fullBasicExpense"
-        >
-          每月基本生活費 NT$
-        </label>
-        <div class="money-wrap">
-          <input
-            id="fullBasicExpense"
-            class="field-input money-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="例如：30000"
-            placeholder="房貸、保險、醫療等"
-          >
-        </div>
-        <p class="field-note">例如房貸、保險、醫療和日常必要開銷</p>
-      </div>
-      <!-- 品質生活費 -->
-      <div class="field-group">
-        <label
-          class="field-label"
-          for="fullQualityExpense"
-        >
-          每月品質生活費 NT$
-        </label>
-        <div class="money-wrap">
-          <input
-            id="fullQualityExpense"
-            class="field-input money-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="例如：20000"
-            placeholder="旅遊、娛樂、購物等"
-          >
-        </div>
-        <p class="field-note">例如旅遊、娛樂、購物等想保留的生活</p>
-      </div>
-      <!-- 報酬率 -->
-      </div>
-      <div class="field-group">
-        <label class="field-label">
-          退休前預估年化報酬率
-        </label>
-            </div>
-        <p class="field-note">
-          用於 04 估算退休前資產成長，不代表保證；不改變本頁的自由目標金額
-        </p>
-        <div class="return-options">
-          <div class="return-option">
-            <input
-              type="radio"
-              id="fullReturnConservative"
-              name="fullReturnRate"
-              value="2"
-              checked
-            >
-            <label
-              for="fullReturnConservative"
-              class="return-label"
-            >
-              <span class="return-name">保守</span>
-              <span class="return-value">2%</span>
-            </label>
-          </div>
-          <div class="return-option">
-            <input
-              type="radio"
-              id="fullReturnOptimistic"
-              name="fullReturnRate"
-              value="5"
-            >
-            <label
-              for="fullReturnOptimistic"
-              class="return-label"
-            >
-              <span class="return-name">積極</span>
-              <span class="return-value">5%</span>
-            </label>
-          </div>
-        </div>
-      </div>
-      <!-- 計算結果 -->
-      <div class="calculation-box">
-      <div class="calculation-box monthly-total-box">
-        <p class="calculation-title">
-          每月退休生活費
-        </p>
-        <div
-          class="calculation-main"
-          id="fullMonthlyExpense"
-        >
-          NT$ 0
-        </div>
-        <p class="calculation-note">
-          基本生活費＋品質生活費
-        </p>
-      </div>
-      <div class="calculation-box">
-        <p class="calculation-title">每月需要由資產支應</p>
-        <div class="calculation-main" id="fullMonthlyGap">NT$ 0</div>
-        <p class="calculation-note">每月生活費 − 退休後其他固定收入（最低以 0 計算）</p>
-      </div>
-      <div class="target-box">
-        <span class="target-label">
-          您的自由目標
-        </span>
-        <div
-          class="target-value"
-          id="fullTargetValue"
-        >
-          NT$ 0
-        </div>
-        <div class="target-rule">
-          每年需要由資產支應的金額 ÷ 4%<br>目標約為這筆年支出的 25 倍（粗略估算）<br>4% 法則常以約 30 年退休期作參考，不是保證
-        <div class="target-method">
-          <span class="target-method-label">計算方式</span>
-          <span>每年需由資產支應金額 ÷ 4%</span>
-        </div>
-        <p class="target-note">約為年度需求的 25 倍；4% 法則為粗估參考。</p>
-      </div>
-    </section>
-    <!-- =========================================================
-         04. 半退休設定
-    ========================================================== -->
-    <section
-      class="form-card hidden"
-      id="semiRetirementSection"
-    >
-      <h2 class="section-title">半退休設定</h2>
-      <h2 class="section-title">規劃你的半退休生活</h2>
-      <p class="section-description">
-        降低工作量，同時保有部分工作收入
-        不必完全停下工作，也能慢慢把時間留給自己。
-      </p>
-      <!-- 半退休年齡 / 預計壽命 -->
-      <!-- 半退休時間規劃 -->
-      <div class="two-column">
-      <div class="age-plan-box">
-        <div class="two-column age-plan-fields">
-        <div class="field-group">
-          <div class="field-group">
-            <label class="field-label" for="semiRetirementAge">預計半退休年齡</label>
-            <div class="unit-input">
-              <input
-                id="semiRetirementAge"
-                class="field-input"
-                type="number"
-                inputmode="numeric"
-                min="18"
-                max="100"
-                placeholder="例如：50"
-              >
-              <span class="field-unit">歲</span>
-            </div>
-          </div>
-          <label
-            class="field-label"
-            for="semiRetirementAge"
-          >
-            預計半退休年齡
-          </label>
-          <div class="unit-input">
-<input
-            id="semiRetirementAge"
-            class="field-input"
-            type="number"
-            inputmode="numeric"
-            min="18"
-            max="100"
-            placeholder="例如：50"
-          >
-<span class="field-unit">歲</span>
-</div>
-          <div class="field-group">
-            <label class="field-label" for="semiLifeExpectancy">預計壽命</label>
-            <div class="unit-input">
-              <input
-                id="semiLifeExpectancy"
-                class="field-input"
-                type="number"
-                inputmode="numeric"
-                min="40"
-                max="120"
-                placeholder="例如：85"
-              >
-              <span class="field-unit">歲</span>
-            </div>
-          </div>
-        </div>
-        <div class="field-group">
-          <label
-            class="field-label"
-            for="semiLifeExpectancy"
-          >
-            預計壽命
-          </label>
-          <p class="field-note">04 會用來顯示預計退休生活幾年</p>
-          <div class="unit-input">
-<input
-            id="semiLifeExpectancy"
-            class="field-input"
-            type="number"
-            inputmode="numeric"
-            min="40"
-            max="120"
-            placeholder="例如：85"
-          >
-<span class="field-unit">歲</span>
-</div>
-        </div>
-      </div>
-      <div class="monthly-planning-box">
-      <!-- 半退休後工作收入 -->
-      <div class="field-group">
-        <label
-          class="field-label"
-          for="semiWorkIncome"
-        >
-          半退休後每月預估工作收入 NT$
-        </label>
-        <p class="field-note">
-          這裡填寫半退休後預計保有的工作收入，不會直接沿用目前收入
-        </p>
-        <div class="money-wrap">
-          <input
-            id="semiWorkIncome"
-            class="field-input money-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="例如：30000"
-          >
-        </div>
-      </div>
-      <div class="two-column expense-grid">
-      <!-- 基本生活費 -->
-      <div class="field-group">
-        <label
-          class="field-label"
-          for="semiBasicExpense"
-        >
-          每月基本生活費 NT$
-        </label>
-        <div class="money-wrap">
-          <input
-            id="semiBasicExpense"
-            class="field-input money-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="例如：30000"
-            placeholder="房貸、保險、醫療等"
-          >
-        </div>
-        <p class="field-note">例如房貸、保險、醫療和日常必要開銷</p>
-      </div>
-      <!-- 品質生活費 -->
-      <div class="field-group">
-        <label
-          class="field-label"
-          for="semiQualityExpense"
-        >
-          每月品質生活費 NT$
-        </label>
-        <div class="money-wrap">
-          <input
-            id="semiQualityExpense"
-            class="field-input money-input"
-            type="text"
-            inputmode="numeric"
-            placeholder="例如：20000"
-            placeholder="旅遊、娛樂、購物等"
-          >
-        </div>
-        <p class="field-note">例如旅遊、娛樂、購物等想保留的生活</p>
-      </div>
-      <!-- 報酬率 -->
-      </div>
-      <div class="field-group">
-        <label class="field-label">
-          退休前預估年化報酬率
-        </label>
-        <p class="field-note">
-          用於 04 估算退休前資產成長，不代表保證；不改變本頁的自由目標金額
-        </p>
-        <div class="return-options">
-          <div class="return-option">
-            <input
-              type="radio"
-              id="semiReturnConservative"
-              name="semiReturnRate"
-              value="2"
-              checked
-            >
-            <label
-              for="semiReturnConservative"
-              class="return-label"
-            >
-              <span class="return-name">保守</span>
-              <span class="return-value">2%</span>
-            </label>
-          </div>
-          <div class="return-option">
-            <input
-              type="radio"
-              id="semiReturnOptimistic"
-              name="semiReturnRate"
-              value="5"
-            >
-            <label
-              for="semiReturnOptimistic"
-              class="return-label"
-            >
-              <span class="return-name">積極</span>
-              <span class="return-value">5%</span>
-            </label>
-          </div>
-        </div>
-      </div>
-      <!-- 每月生活費 -->
-      <div class="calculation-box">
-      <div class="calculation-box monthly-total-box">
-        <p class="calculation-title">
-          每月退休生活費
-        </p>
-        <div
-          class="calculation-main"
-          id="semiMonthlyExpense"
-        >
-          NT$ 0
-        </div>
-        <p class="calculation-note">
-          基本生活費＋品質生活費
-        </p>
-      </div>
-      <!-- 每月資產支應 -->
-      <div class="calculation-box">
-        <p class="calculation-title">
-          每月需要由資產支應
-        </p>
-        <div
-          class="calculation-main"
-          id="semiMonthlyGap"
-        >
-          NT$ 0
-        </div>
-        <p class="calculation-note">
-          每月生活費 − 半退休工作收入 − 其他固定收入（最低以 0 計算）
-          每月生活費 − 半退休工作收入（最低以 0 計算）
-        </p>
-      </div>
-      <!-- 自由目標 -->
-      <div class="target-box">
-        <span class="target-label">
-          您的自由目標
-        </span>
-        <div
-          class="target-value"
-          id="semiTargetValue"
-        >
-          NT$ 0
-        </div>
-        <div class="target-rule">
-          每年需要由資產支應的金額 ÷ 4%<br>目標約為這筆年支出的 25 倍（粗略估算）<br>4% 法則常以約 30 年退休期作參考，不是保證
-        <div class="target-method">
-          <span class="target-method-label">計算方式</span>
-          <span>每年需由資產支應金額 ÷ 4%</span>
-        </div>
-        <p class="target-note">約為年度需求的 25 倍；4% 法則為粗估參考。</p>
-      </div>
-    </section>
-    <!-- ---------- Navigation ---------- -->
-    <div class="navigation">
-      <a
-        href="finance.html"
-        class="nav-button back-button"
-      >
-        ← 上一步
-      </a>
-      <a
-        href="countdown.html"
-        id="nextButton"
-        class="nav-button next-button"
-      >
-        下一步 →
-      </a>
-    </div>
-    <div class="footer">
-      © 2026 TY Chen
-    </div>
-  </main>
-  <script>
-    /* =========================================================
-       Storage
-    ========================================================== */
-    const STORAGE_KEY = "freeCountdown_goal_v1";
-    const BASIC_STORAGE_KEY = "freedomCountdownBasic";
-    /* =========================================================
-       Elements
-    ========================================================== */
-    const fullRetirement = document.getElementById("fullRetirement");
-    const semiRetirement = document.getElementById("semiRetirement");
-    const fullSection =
-      document.getElementById("fullRetirementSection");
-    const semiSection =
-      document.getElementById("semiRetirementSection");
-    const birthDateInput =
-      document.getElementById("basicBirthDateInput");
-    const currentAgeDisplay =
-      document.getElementById("currentAgeDisplay");
-    const fullMonthlyExpense =
-      document.getElementById("fullMonthlyExpense");
-    const fullMonthlyGap =
-      document.getElementById("fullMonthlyGap");
-    const fullTargetValue =
-      document.getElementById("fullTargetValue");
-    const semiMonthlyExpense =
-      document.getElementById("semiMonthlyExpense");
-    const semiMonthlyGap =
-      document.getElementById("semiMonthlyGap");
-    const semiTargetValue =
-      document.getElementById("semiTargetValue");
-    /* =========================================================
-       Helpers
-    ========================================================== */
-    function parseMoney(value) {
-      if (value === undefined || value === null) {
-        return 0;
-      }
-      return Number(
-        String(value)
-          .replace(/,/g, "")
-          .replace(/[^\d.-]/g, "")
-      ) || 0;
-    }
-    function formatMoney(value) {
-      const number = Math.round(Number(value) || 0);
-      return "NT$ " + number.toLocaleString("zh-TW");
-    }
-    function formatInputMoney(input) {
-      const raw = String(input.value || "")
-        .replace(/,/g, "")
-        .replace(/[^\d]/g, "");
-      if (!raw) {
-        input.value = "";
-        return;
-      }
-      input.value = Number(raw).toLocaleString("zh-TW");
-    }
-    function calculateAge(birthDate) {
-      if (!birthDate) {
-        return null;
-      }
-      const birth = new Date(birthDate + "T00:00:00");
-      if (Number.isNaN(birth.getTime())) {
-        return null;
-      }
-      const today = new Date();
-      let age =
-        today.getFullYear() -
-        birth.getFullYear();
-      const monthDifference =
-        today.getMonth() -
-        birth.getMonth();
-      if (
-        monthDifference < 0 ||
-        (
-          monthDifference === 0 &&
-          today.getDate() < birth.getDate()
-        )
-      ) {
-        age--;
-      }
-      return age;
-    }
-    function formatBirthDate(value) {
-      if (!value) {
-        return "—";
-      }
-      const date = new Date(value + "T00:00:00");
-      if (Number.isNaN(date.getTime())) {
-        return "—";
-      }
-      const year = date.getFullYear();
-      const month = String(
-        date.getMonth() + 1
-      ).padStart(2, "0");
-      const day = String(
-        date.getDate()
-      ).padStart(2, "0");
-      return `${year}/${month}/${day}`;
-    }
-    /* =========================================================
-       Basic Data
-    ========================================================== */
-    function loadBasicData() {
-      let basicData = null;
-      try {
-        basicData =
-          JSON.parse(
-            localStorage.getItem(
-              BASIC_STORAGE_KEY
-            ) || "null"
-          );
-      } catch (error) {
-        basicData = null;
-      }
-      if (!basicData) {
-        return;
-      }
-      const birthDate =
-        basicData.birthDate ||
-        basicData.birth ||
-        "";
-      birthDateInput.value = birthDate;
-      const dateIsReal =
-        basicData.birthDateEdited === true ||
-        (birthDate && birthDate !== "1994-01-01");
-      birthDateInput.classList.toggle(
-        "is-example",
-        !dateIsReal
-      );
-      const age =
-        dateIsReal
-          ? calculateAge(birthDate)
-          : null;
-      currentAgeDisplay.textContent =
-        age === null
-          ? "—"
-          : `${age} 歲`;
-    }
-    /* =========================================================
-       Mode
-    ========================================================== */
-    function getMode() {
-      const checked =
-        document.querySelector(
-          'input[name="retirementMode"]:checked'
-        );
-      return checked
-        ? checked.value
-        : "full";
-    }
-    function updateMode() {
-      const mode = getMode();
-      if (mode === "semi") {
-        fullSection.classList.add("hidden");
-        semiSection.classList.remove("hidden");
-      } else {
-        semiSection.classList.add("hidden");
-        fullSection.classList.remove("hidden");
-      }
-      calculateAll();
-      saveData();
-    }
-    /* =========================================================
-       Return Rate
-    ========================================================== */
-    function getSelectedReturnRate(mode) {
-      const selector =
-        mode === "semi"
-          ? 'input[name="semiReturnRate"]:checked'
-          : 'input[name="fullReturnRate"]:checked';
-      const checked =
-        document.querySelector(selector);
-      return checked
-        ? Number(checked.value)
-        : 2;
-    }
-    /* =========================================================
-       Calculations
-    ========================================================== */
-    function calculateAll() {
-      const otherRetirementIncome =
-        parseMoney(
-          document.getElementById(
-            "otherRetirementIncome"
-          ).value
-        );
-      /* ---------- Full Retirement ---------- */
-      const fullBasic =
-        parseMoney(
-          document.getElementById(
-            "fullBasicExpense"
-          ).value
-        );
-      const fullQuality =
-        parseMoney(
-          document.getElementById(
-            "fullQualityExpense"
-          ).value
-        );
-      const fullMonthly =
-        fullBasic + fullQuality;
-      const fullGap =
-        Math.max(
-          0,
-          fullMonthly - otherRetirementIncome
-        );
-      const fullGap = fullMonthly;
-      const fullTarget =
-        fullGap * 12 / 0.04;
-      fullMonthlyExpense.textContent =
-        formatMoney(fullMonthly);
-      fullMonthlyGap.textContent =
-        formatMoney(fullGap);
-      fullTargetValue.textContent =
-        formatMoney(fullTarget);
-      /* ---------- Semi Retirement ---------- */
-      const semiBasic =
-        parseMoney(
-          document.getElementById(
-            "semiBasicExpense"
-          ).value
-        );
-      const semiQuality =
-        parseMoney(
-          document.getElementById(
-            "semiQualityExpense"
-          ).value
-        );
-      const semiWorkIncome =
-        parseMoney(
-          document.getElementById(
-            "semiWorkIncome"
-          ).value
-        );
-      const semiMonthly =
-        semiBasic + semiQuality;
-      /*
-       * 如果工作收入高於生活費，
-       * 資產支應需求最低以 0 計算。
-       */
-      const semiGap =
-        Math.max(
-          0,
-          semiMonthly -
-          semiWorkIncome -
-          otherRetirementIncome
-          semiWorkIncome
-        );
-      const semiTarget =
-        semiGap * 12 / 0.04;
-      semiMonthlyExpense.textContent =
-        formatMoney(semiMonthly);
-      semiMonthlyGap.textContent =
-        formatMoney(semiGap);
-      semiTargetValue.textContent =
-        formatMoney(semiTarget);
-    }
-    /* =========================================================
-       Save
-    ========================================================== */
-    function saveData() {
-      const mode = getMode();
-      const data = {
-        version: 1,
-        retirementMode: mode,
-        otherRetirementIncome:
-          parseMoney(
-            document.getElementById(
-              "otherRetirementIncome"
-            ).value
-          ),
-        full: {
-          retirementAge:
-            document.getElementById(
-              "fullRetirementAge"
-            ).value,
-          lifeExpectancy:
-            document.getElementById(
-              "fullLifeExpectancy"
-            ).value,
-          basicExpense:
-            parseMoney(
-              document.getElementById(
-                "fullBasicExpense"
-              ).value
-            ),
-          qualityExpense:
-            parseMoney(
-              document.getElementById(
-                "fullQualityExpense"
-              ).value
-            ),
-          returnRate:
-            getSelectedReturnRate("full")
-        },
-        semi: {
-          retirementAge:
-            document.getElementById(
-              "semiRetirementAge"
-            ).value,
-          lifeExpectancy:
-            document.getElementById(
-              "semiLifeExpectancy"
-            ).value,
-          workIncome:
-            parseMoney(
-              document.getElementById(
-                "semiWorkIncome"
-              ).value
-            ),
-          basicExpense:
-            parseMoney(
-              document.getElementById(
-                "semiBasicExpense"
-              ).value
-            ),
-          qualityExpense:
-            parseMoney(
-              document.getElementById(
-                "semiQualityExpense"
-              ).value
-            ),
-          returnRate:
-            getSelectedReturnRate("semi")
+      function loadGoalData() {
+        const data = readData(STORAGE_KEY);
+        if (!data) {
+          document.getElementById("fullReturnConservative").checked = true;
+          document.getElementById("semiReturnConservative").checked = true;
+          return;
         }
-      };
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(data)
-      );
-    }
-    /* =========================================================
-       Load
-    ========================================================== */
-    function loadData() {
-      let data = null;
-      try {
-        data =
-          JSON.parse(
-            localStorage.getItem(
-              STORAGE_KEY
-            ) || "null"
-          );
-      } catch (error) {
-        data = null;
+        if (data.retirementMode === "semi") semiRetirement.checked = true;
+        else if (data.retirementMode === "full") fullRetirement.checked = true;
+        document.getElementById("otherRetirementIncome").value =
+          data.otherRetirementIncome ? Number(data.otherRetirementIncome).toLocaleString("zh-TW") : "";
+        ["full", "semi"].forEach(function(mode) {
+          if (!data[mode]) return;
+          const prefix = mode === "full" ? "full" : "semi";
+          document.getElementById(prefix + "RetirementAge").value = data[mode].retirementAge || "";
+          document.getElementById(prefix + "LifeExpectancy").value = data[mode].lifeExpectancy || "";
+          document.getElementById(prefix + "BasicExpense").value =
+            data[mode].basicExpense ? Number(data[mode].basicExpense).toLocaleString("zh-TW") : "";
+          document.getElementById(prefix + "QualityExpense").value =
+            data[mode].qualityExpense ? Number(data[mode].qualityExpense).toLocaleString("zh-TW") : "";
+          if (mode === "semi") {
+            document.getElementById("semiWorkIncome").value =
+              data[mode].workIncome ? Number(data[mode].workIncome).toLocaleString("zh-TW") : "";
+          }
+          const rate = Number(data[mode].returnRate) === 5 ? "Optimistic" : "Conservative";
+          document.getElementById(prefix + "Return" + rate).checked = true;
+        });
       }
-      if (!data) {
-        /*
-         * 第一次進入頁面，
-         * 預設使用完全退休。
-         */
-        fullRetirement.checked = true;
-        return;
-      }
-      /* ---------- Mode ---------- */
-      if (data.retirementMode === "semi") {
-        semiRetirement.checked = true;
-      } else {
-        fullRetirement.checked = true;
-      }
-      document.getElementById(
-        "otherRetirementIncome"
-      ).value =
-        data.otherRetirementIncome
-          ? Number(
-              data.otherRetirementIncome
-            ).toLocaleString("zh-TW")
-          : "";
-      /* ---------- Full ---------- */
-      if (data.full) {
-        document.getElementById(
-          "fullRetirementAge"
-        ).value =
-          data.full.retirementAge || "";
-        document.getElementById(
-          "fullLifeExpectancy"
-        ).value =
-          data.full.lifeExpectancy || "";
-        document.getElementById(
-          "fullBasicExpense"
-        ).value =
-          data.full.basicExpense
-            ? Number(
-                data.full.basicExpense
-              ).toLocaleString("zh-TW")
-            : "";
-        document.getElementById(
-          "fullQualityExpense"
-        ).value =
-          data.full.qualityExpense
-            ? Number(
-                data.full.qualityExpense
-              ).toLocaleString("zh-TW")
-            : "";
-        if (
-          Number(data.full.returnRate) === 5
-        ) {
-          document.getElementById(
-            "fullReturnOptimistic"
-          ).checked = true;
-        } else {
-          document.getElementById(
-            "fullReturnConservative"
-          ).checked = true;
-        }
-      }
-      /* ---------- Semi ---------- */
-      if (data.semi) {
-        document.getElementById(
-          "semiRetirementAge"
-        ).value =
-          data.semi.retirementAge || "";
-        document.getElementById(
-          "semiLifeExpectancy"
-        ).value =
-          data.semi.lifeExpectancy || "";
-        document.getElementById(
-          "semiWorkIncome"
-        ).value =
-          data.semi.workIncome
-            ? Number(
-                data.semi.workIncome
-              ).toLocaleString("zh-TW")
-            : "";
-        document.getElementById(
-          "semiBasicExpense"
-        ).value =
-          data.semi.basicExpense
-            ? Number(
-                data.semi.basicExpense
-              ).toLocaleString("zh-TW")
-            : "";
-        document.getElementById(
-          "semiQualityExpense"
-        ).value =
-          data.semi.qualityExpense
-            ? Number(
-                data.semi.qualityExpense
-              ).toLocaleString("zh-TW")
-            : "";
-        if (
-          Number(data.semi.returnRate) === 5
-        ) {
-          document.getElementById(
-            "semiReturnOptimistic"
-          ).checked = true;
-        } else {
-          document.getElementById(
-            "semiReturnConservative"
-          ).checked = true;
-        }
-      }
-    }
-    /* =========================================================
-       Input Events
-    ========================================================== */
-    birthDateInput.addEventListener(
-      "change",
-      function() {
+      birthDateInput.addEventListener("change", function() {
         birthDateInput.classList.remove("is-example");
-        const age = calculateAge(birthDateInput.value);
-        currentAgeDisplay.textContent =
-          age === null ? "—" : `${age} 歲`;
-        try {
-          const basicData = JSON.parse(
-            localStorage.getItem(BASIC_STORAGE_KEY) || "{}"
-          );
-          basicData.birthDate = birthDateInput.value;
-          basicData.birthDateEdited = true;
-          localStorage.setItem(
-            BASIC_STORAGE_KEY,
-            JSON.stringify(basicData)
-          );
-        } catch (error) {
-          console.warn("無法同步出生年月日", error);
+        const basic = readData(BASIC_STORAGE_KEY) || {};
+        basic.birthDate = birthDateInput.value;
+        basic.birthDateEdited = true;
+        localStorage.setItem(BASIC_STORAGE_KEY, JSON.stringify(basic));
+      });
+      document.querySelectorAll(".money-input").forEach(function(input) {
+        input.addEventListener("input", function() {
+          formatInputMoney(input);
+          calculateAll();
+          saveData();
+        });
+      });
+      document.querySelectorAll('input[type="number"]').forEach(function(input) {
+        input.addEventListener("input", function() {
+          calculateAll();
+          saveData();
+        });
+      });
+      document.querySelectorAll('input[name="retirementMode"]').forEach(function(input) {
+        input.addEventListener("change", updateMode);
+      });
+      document.querySelectorAll('input[name="fullReturnRate"], input[name="semiReturnRate"]').forEach(function(input) {
+        input.addEventListener("change", function() {
+          calculateAll();
+          saveData();
+          const mode = getMode();
+          if (mode) {
+            const countdownData = readData("freeCountdown_countdown_v1") || {};
+            countdownData.annualReturn = getSelectedReturnRate(mode);
+            localStorage.setItem("freeCountdown_countdown_v1", JSON.stringify(countdownData));
+          }
+        });
+      });
+      nextButton.addEventListener("click", function(event) {
+        event.preventDefault();
+        modeValidation.textContent = "";
+        planValidation.textContent = "";
+        document.querySelectorAll('[aria-invalid="true"]').forEach(function(input) {
+          input.removeAttribute("aria-invalid");
+        });
+        const mode = getMode();
+        if (!mode) {
+          modeValidation.textContent = "請先選擇完全退休或半退休，再填寫對應的規劃資料。";
+          fullRetirement.focus();
+          return;
         }
-      }
-    );
-    document
-      .querySelectorAll(".money-input")
-      .forEach(function(input) {
-        input.addEventListener(
-          "input",
-          function() {
-            formatInputMoney(input);
-            calculateAll();
-            saveData();
-          }
-        );
+        const requiredIds = mode === "semi"
+          ? ["semiRetirementAge", "semiLifeExpectancy", "semiWorkIncome", "semiBasicExpense", "semiQualityExpense"]
+          : ["fullRetirementAge", "fullLifeExpectancy", "fullBasicExpense", "fullQualityExpense"];
+        const missing = requiredIds.map(function(id) { return document.getElementById(id); })
+          .filter(function(input) {
+            return !String(input.value).trim() || (input.type === "number" && !input.checkValidity());
+          });
+        if (missing.length) {
+          planValidation.textContent = "請完成已選擇方案中的所有欄位，再前往下一步。沒有支出或收入時請填 0。";
+          missing.forEach(function(input) { input.setAttribute("aria-invalid", "true"); });
+          missing[0].focus();
+          return;
+        }
+        saveData();
+        window.location.href = nextButton.href;
       });
-    document
-      .querySelectorAll(
-        'input[type="number"]'
-      )
-      .forEach(function(input) {
-        input.addEventListener(
-          "input",
-          function() {
-            calculateAll();
-            saveData();
-          }
-        );
+      document.querySelectorAll("#fullRetirementSection input, #semiRetirementSection input").forEach(function(input) {
+        input.addEventListener("input", function() {
+          input.removeAttribute("aria-invalid");
+          if (!document.querySelector('[aria-invalid="true"]')) planValidation.textContent = "";
+        });
       });
-    document
-      .querySelectorAll(
-        'input[name="retirementMode"]'
-      )
-      .forEach(function(input) {
-        input.addEventListener(
-          "change",
-          updateMode
-        );
-      });
-    document
-      .querySelectorAll(
-        'input[name="fullReturnRate"], input[name="semiReturnRate"]'
-      )
-      .forEach(function(input) {
-        input.addEventListener(
-          "change",
-          function() {
-            calculateAll();
-            saveData();
-          }
-        );
-      });
-    /* =========================================================
-       Initial
-    ========================================================== */
-    loadBasicData();
-    loadData();
-    updateMode();
-    calculateAll();
+      loadBasicData();
+      loadGoalData();
+      updateMode();
+      calculateAll();
+    })();
   </script>
 </body>
 </html>
