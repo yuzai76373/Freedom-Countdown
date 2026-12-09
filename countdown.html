@@ -1,36 +1,107 @@
-        const months = monthsToTarget(target, assets, monthly, rate);
-        const progress = target > 0 ? Math.min(100, assets / target * 100) : 100;
-        const time = target <= 0 ? "請先設定目標" : months === 0 ? "已達成" : !Number.isFinite(months) ? "增加每月投入" : `${Math.floor(months / 12)} 年${months % 12 ? ` ${months % 12} 個月` : ""}`;
-
-        const bg = ctx.createLinearGradient(0, 0, width, height);
-        bg.addColorStop(0, "#F5F7F2");
-        bg.addColorStop(1, "#E5EFF0");
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, width, height);
-        ctx.fillStyle = "rgba(255,255,255,.72)";
-        ctx.beginPath(); ctx.roundRect(64, 64, width - 128, height - 128, 42); ctx.fill();
-        ctx.fillStyle = "#668B91";
-        ctx.font = "700 28px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-        ctx.fillText("YOUR FINANCIAL FREEDOM PLAN", 112, 160);
-        ctx.fillStyle = "#42616B";
-        ctx.font = "800 58px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-        ctx.fillText("我的自由倒數", 108, 250);
-        ctx.fillStyle = "#78858A";
-        ctx.font = "400 30px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-        ctx.fillText(mode === "semi" ? "半退休目標準備進度" : "完全退休目標準備進度", 112, 310);
-
-        ctx.fillStyle = "#42616B";
-        ctx.beginPath(); ctx.roundRect(100, 370, 1000, 350, 30); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,.78)";
-        ctx.font = "500 30px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-        ctx.fillText("預估達成目標時間", 150, 450);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.font = "800 76px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-        ctx.fillText(time, 145, 565);
-        ctx.fillStyle = "rgba(255,255,255,.8)";
-        ctx.font = "500 28px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
-        ctx.fillText(`每月投入 ${money(monthly)}　｜　試算年化報酬 ${rate}%`, 150, 645);
-
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F2E9">
+  <title>04 自由倒數｜自由倒數試算工具</title>
+  <style>
+    :root {
+      --bg: #F6F2E9;
+      --paper: #FFFDF8;
+      --green-dark: #29483B;
+      --green: #5E806B;
+      --green-soft: #E4EEE7;
+      --text: #344139;
+      --muted: #78827B;
+      --line: #E5E6DE;
+      --gold-soft: #F2EBD5;
+      --shadow: 0 14px 36px rgba(41, 72, 59, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      line-height: 1.6;
+                .steps { display: flex; align-items: center; gap: 8px; }
+    .step { width: 10px; height: 10px; border-radius: 50%; background: #D7DED8; }
+    .step.done { background: #9AB2A0; }
+    .step.active { width: 24px; border-radius: 99px; background: var(--green-dark); }
+    .hero { margin: 0 auto 22px; text-align: center; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+    h1 { margin: 7px 0 4px; color: var(--green-dark); font-size: clamp(27px, 5vw, 38px); line-height: 1.25; }
+    .hero p { margin: 0; color: var(--muted); }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin: 20px 0 22px; }
+    .nav a { color: var(--green-dark); font-size: 14px; font-weight: 700; padding: 9px 13px; border: 1px solid #D9E1DA; border-radius: 12px; background: rgba(255,253,248,.7); }
+    .nav a:hover { background: var(--green-soft); }
+    .card { background: var(--paper); border: 1px solid rgba(94,128,107,.12); border-radius: 22px; box-shadow: var(--shadow); padding: clamp(20px, 4vw, 30px); margin-bottom: 18px; }
+    .result-card { background: var(--green-dark); color: white; overflow: hidden; position: relative; }
+    .result-card::after { content: ""; position: absolute; width: 220px; height: 220px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; right: -72px; top: -105px; box-shadow: 0 0 0 28px rgba(255,255,255,.025), 0 0 0 58px rgba(255,255,255,.02); }
+    .result-card h2 { color: white; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+    h2 { color: var(--green-dark); margin: 0; font-size: clamp(20px, 5.2vw, 24px); font-weight: 800; line-height: 1.3; }
+    .sub { color: var(--muted); margin: 4px 0 0; font-size: 13px; }
+    .mode { color: var(--green-dark); font-size: 13px; font-weight: 800; background: var(--green-soft); border-radius: 99px; padding: 6px 11px; white-space: nowrap; }
+    .result-card .mode { color: white; background: rgba(255,255,255,.15); }
+    .amount-label { color: rgba(255,255,255,.76); font-size: 13px; }
+    .amount { font-size: clamp(32px, 7vw, 52px); font-weight: 850; letter-spacing: -.03em; line-height: 1.15; margin: 5px 0 16px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; position: relative; z-index: 1; }
+    .metric { border-radius: 14px; padding: 12px 14px; background: rgba(255,255,255,.1); }
+    .metric span { display: block; color: rgba(255,255,255,.74); font-size: 12px; }
+    .metric strong { display: block; margin-top: 3px; font-size: 18px; }
+    .notice { margin: 14px 0 0; color: rgba(255,255,255,.75); font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    label { display: block; color: var(--text); font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+    .field { min-width: 0; }
+    .input-wrap { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 12px; background: white; padding: 0 12px; }
+    .input-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(94,128,107,.12); }
+    .prefix { color: var(--muted); font-size: 13px; }
+    input, select { width: 100%; border: 0; outline: 0; background: transparent; padding: 12px 8px; color: var(--text); font: inherit; font-size: 15px; }
+    .hint { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+    .progress-row { display: flex; justify-content: space-between; gap: 12px; margin: 17px 0 7px; font-size: 12px; color: var(--muted); }
+    .track { height: 10px; border-radius: 99px; background: #E8EBE5; overflow: hidden; }
+    .bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #86A58E, var(--green-dark)); transition: width .25s ease; }
+    .explain { background: #F7F8F3; border-radius: 14px; padding: 14px 16px; margin-top: 16px; color: #657169; font-size: 12px; }
+    .explain strong { color: var(--green-dark); }
+    .empty { color: #805E31; background: var(--gold-soft); border-radius: 12px; padding: 11px 13px; margin: 0 0 15px; font-size: 13px; }
+    .footer { text-align: center; color: var(--muted); font-size: 11px; padding: 6px 12px; }
+    /* 與基本資料、財務資料頁共用的步驟版型；本頁使用藍綠色作為識別色。 */
+    :root {
+      --green-dark: #42616B;
+      --green: #668B91;
+      --green-soft: #E5EFF0;
+      --text: #344247;
+      --muted: #78858A;
+      --line: rgba(83, 111, 120, .18);
+    }
+    body { background: radial-gradient(circle at 92% 4%, rgba(220, 234, 234, .72) 0, rgba(220, 234, 234, .22) 13%, transparent 28%), var(--bg); -webkit-font-smoothing: antialiased; }
+    .shell { width: 100%; max-width: 720px; min-height: 100vh; margin: 0 auto; padding: 22px 18px 10px; display: flex; flex-direction: column; }
+    .topline { display: block; margin: 0; }
+    .brand { text-align: center; font-size: clamp(20px, 5.4vw, 27px); letter-spacing: .04em; line-height: 1.3; }
+    .progress-dots { justify-content: center; gap: 10px; margin: 10px 0 18px; }
+    .progress-dots .dot { display: block; width: 7px; height: 7px; border-radius: 50%; background: #D6DDD8; }
+    .progress-dots .dot.active { background: var(--green); transform: scale(1.25); }
+    .progress-dots .dot.done { background: #A9C1C3; }
+    .page-heading { margin: 13px 0 0; text-align: center; }
+    .eyebrow { display: none; }
+    h1 { margin: 2px 0 0; font-size: clamp(29px, 8vw, 39px); font-weight: 850; letter-spacing: .02em; }
+    .page-heading .page-subtitle { margin-top: 7px; font-size: clamp(14px, 3.8vw, 17px); }
+    .nav { display: none; }
+    .form-card { margin: 15px 0 0; padding: 19px 17px 18px; border-radius: 27px; border: 1px solid rgba(83,111,120,.16); background: linear-gradient(145deg, rgba(255,255,252,.98), rgba(247,250,249,.98)); box-shadow: 0 16px 38px rgba(59,76,67,.09), 0 3px 10px rgba(59,76,67,.04); }
+    .result-card { color: var(--text); }
+    .result-card::after { display: none; }
+    .result-card h2, .amount-label, .notice, .metric span { color: var(--muted); }
+    .amount { color: var(--green-dark); }
+    .metric { background: var(--green-soft); }
+    .metric strong { color: var(--green-dark); }
+    .progress-row { color: var(--muted) !important; }
+    .track { background: #E8EBE5 !important; }
+    .bar { background: linear-gradient(90deg, #8EB4B8, var(--green-dark)) !important; }
+    .notice { margin-top: 14px; }
+    .navigation { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 11px; }
+            
         const rows = [
           ["自由目標金額", money(target)],
           ["目前準備資產", money(assets)],
