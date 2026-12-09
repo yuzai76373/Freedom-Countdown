@@ -30,7 +30,39 @@
         var(--bg);
       -webkit-font-smoothing: antialiased;
     }
-        [aria-invalid="true"] { border-color: #C66D5D !important; box-shadow: 0 0 0 3px rgba(198,109,93,.12); }
+    button, input { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .page { position: relative; width: 100%; max-width: 720px; min-height: 100vh; margin: 0 auto; padding: 22px 18px 12px; display: flex; flex-direction: column; }
+    .brand { text-align: center; }
+    .brand-title { color: var(--accent-dark); font-size: clamp(20px, 5.4vw, 27px); font-weight: 800; letter-spacing: .04em; line-height: 1.3; }
+    .progress-dots { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 10px 0 18px; }
+    .progress-dots .dot { display: block; width: 7px; height: 7px; border-radius: 50%; background: #D6DDD8; transition: transform .18s ease; }
+    .progress-dots .dot.active { background: var(--accent); transform: scale(1.25); }
+    .progress-dots .dot:hover { transform: scale(1.3); }
+    .page-heading { margin-top: 13px; text-align: center; }
+    .step-number { color: var(--accent); font-size: clamp(17px, 4.5vw, 21px); font-weight: 800; letter-spacing: .04em; line-height: 1.2; }
+    .page-title { margin-top: 2px; color: var(--accent-dark); font-size: clamp(29px, 8vw, 39px); font-weight: 850; line-height: 1.2; letter-spacing: .02em; }
+    .page-subtitle { margin: 7px 0 0; color: var(--muted); font-size: clamp(14px, 3.8vw, 17px); font-weight: 500; line-height: 1.5; letter-spacing: .02em; }
+    .form-card { margin-top: 15px; padding: 20px 17px 18px; border: 1px solid var(--border); border-radius: 27px; background: linear-gradient(145deg, rgba(255,255,252,.99), rgba(251,250,243,.98)); box-shadow: var(--shadow); }
+    .section-title { margin: 0; color: var(--accent-dark); font-size: clamp(19px, 5.2vw, 23px); font-weight: 800; line-height: 1.3; }
+    .section-description { margin: 5px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 16px; }
+    .mode-option { position: relative; min-width: 0; }
+    .mode-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .mode-label { display: block; height: 100%; padding: 16px 14px; border: 1.5px solid #DCE4DE; border-top: 4px solid var(--peach); border-radius: 19px; background: #FFF; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .mode-option:nth-child(2) .mode-label { border-top-color: var(--accent); }
+    .mode-option input:checked + .mode-label { border-color: var(--peach); background: #FFF7F3; box-shadow: 0 8px 18px rgba(94, 87, 79, .1); }
+    .mode-option:nth-child(2) input:checked + .mode-label { border-color: var(--accent); background: var(--accent-soft); }
+    .mode-option input:focus-visible + .mode-label { outline: 3px solid rgba(116, 136, 154, .28); outline-offset: 2px; }
+    .mode-label:hover { transform: translateY(-2px); }
+    .mode-title { display: flex; align-items: center; gap: 9px; color: var(--text); font-size: 16px; font-weight: 800; }
+    .mode-radio { width: 18px; height: 18px; flex: 0 0 auto; border: 2px solid #C8D2CB; border-radius: 50%; background: #FFF; }
+    .mode-option input:checked + .mode-label .mode-radio { border-color: var(--peach); background: radial-gradient(circle, var(--peach) 0 5px, transparent 5.5px); }
+    .mode-option:nth-child(2) input:checked + .mode-label .mode-radio { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 5px, transparent 5.5px); }
+    .mode-description { margin: 9px 0 0 27px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .validation-message { min-height: 0; margin-top: 8px; color: #A45245; font-size: 13px; font-weight: 700; }
+    .validation-message:empty { display: none; }
+    [aria-invalid="true"] { border-color: #C66D5D !important; box-shadow: 0 0 0 3px rgba(198,109,93,.12); }
     .info-grid, .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .paired-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
     .paired-cards > .form-card { margin-top: 15px; }
@@ -105,7 +137,348 @@
     .target-value { margin-top: 7px; color: var(--accent-dark); font-size: clamp(29px, 7.5vw, 36px); font-weight: 850; word-break: break-word; }
     .target-method { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 9px 11px; border: 1px solid rgba(91,119,101,.12); border-radius: 14px; background: rgba(255,255,255,.82); color: var(--text); font-size: 13px; font-weight: 700; }
     .target-method-label { color: var(--muted); font-size: 12px; font-weight: 600; }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    .target-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .hidden { display: none !important; }
+    .navigation { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 11px; }
+    .nav-button { display: flex; align-items: center; justify-content: center; min-height: 51px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 800; letter-spacing: .02em; transition: transform .18s ease, box-shadow .18s ease; -webkit-tap-highlight-color: transparent; }
+    .nav-button:active { transform: scale(.98); }
+    .back-button { border: 1px solid #D9E0DA; background: #EAEDE9; color: #5E6A62; }
+    .next-button { border: 0; cursor: pointer; background: var(--accent); color: #FFF; box-shadow: 0 7px 16px rgba(94,128,107,.18); }
+    .footer { margin-top: auto; padding-top: 17px; text-align: center; color: #89938D; font-size: 11px; letter-spacing: .05em; }
+    @media (max-width: 520px) {
+      .page { padding: 21px 14px 12px; }
+      .form-card { padding: 18px 15px 17px; border-radius: 24px; }
+      .paired-cards { grid-template-columns: 1fr; gap: 0; }
+      .semi-planning-grid { grid-template-columns: 1fr; gap: 10px; }
+      .expense-grid { grid-template-columns: 1fr; gap: 0; }
+      .retirement-panel { padding: 14px 12px; }
+      .mode-grid { gap: 8px; }
+      .mode-label { padding: 14px 11px; }
+      .mode-description { margin-left: 0; font-size: 12px; }
+      .mode-title { font-size: 14px; }
+      .info-grid, .two-column { gap: 8px; }
+      .expense-grid .field-group { display: block; margin-top: 12px; }
+      .expense-grid .field-group:first-child { margin-top: 0; }
+      .expense-grid .field-label,
+      .expense-grid .field-input { grid-column: auto; grid-row: auto; }
+    }
+    @media (max-width: 360px) {
+      .mode-grid, .info-grid, .two-column, .results-grid { grid-template-columns: 1fr; }
+      .mode-description { margin-left: 27px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="brand"><div class="brand-title">自由倒數｜試算工具</div></div>
+    <nav class="progress-dots" aria-label="頁面進度">
+      <a href="basic.html" class="dot" aria-label="基本資料"></a>
+      <a href="finance.html" class="dot" aria-label="財務資料"></a>
+      <a href="goal.html" class="dot active" aria-label="自由目標" aria-current="page"></a>
+      <a href="countdown.html" class="dot" aria-label="自由倒數"></a>
+    </nav>
+    <header class="page-heading">
+      <div class="step-number">03</div>
+      <div class="page-title">自由目標</div>
+      <div class="page-subtitle">先定義，什麼是你想要的自由</div>
+    </header>
+
+    <section class="form-card">
+      <h2 class="section-title">我的自由目標</h2>
+      <p class="section-description">先選擇您想達成的人生階段</p>
+      <div class="mode-grid">
+        <div class="mode-option">
+          <input type="radio" id="fullRetirement" name="retirementMode" value="full">
+          <label for="fullRetirement" class="mode-label">
+            <div class="mode-title"><span class="mode-radio"></span><span>完全退休</span></div>
+            <p class="mode-description">不再依靠工作收入<br>由累積的資產支應生活</p>
+          </label>
+        </div>
+        <div class="mode-option">
+          <input type="radio" id="semiRetirement" name="retirementMode" value="semi">
+          <label for="semiRetirement" class="mode-label">
+            <div class="mode-title"><span class="mode-radio"></span><span>半退休</span></div>
+            <p class="mode-description">減少工作時間，保留部分收入；<br>不足的生活費由資產補足。</p>
+          </label>
+        </div>
+      </div>
+      <p class="validation-message" id="modeValidation" aria-live="polite"></p>
+    </section>
+
+    <div class="paired-cards">
+    <section class="form-card">
+      <h2 class="section-title">您的基本資料</h2>
+      <div class="field-group">
+        <label class="field-label" for="basicBirthDateInput">出生年月日</label>
+        <input class="info-date-input is-example" id="basicBirthDateInput" type="date" aria-label="出生年月日，可在這裡修改">
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2 class="section-title">退休後其他固定收入</h2>
+      <p class="section-description">請填寫退休後預計每月可領取的固定收入，例如租金、配息、利息等；沒有請填 0。</p>
+      <div class="field-group">
+        <label class="field-label" for="otherRetirementIncome">每月其他固定收入</label>
+        <div class="money-wrap">
+          <span class="money-prefix">NT$</span>
+          <input id="otherRetirementIncome" class="field-input money-input" type="text" inputmode="numeric" placeholder="例如：0">
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <section class="form-card" id="retirementPlanCard">
+      <h2 class="section-title">規劃你的退休生活</h2>
+      <p class="section-description">設定時間與生活需求，試算退休時希望準備的資產目標。</p>
+
+      <div class="retirement-panel hidden" id="fullRetirementSection">
+        <h3 class="section-title">完全退休設定</h3>
+        <p class="section-description">不再依靠工作收入，由累積的資產支應生活。</p>
+        <div class="age-plan-box">
+          <div class="two-column">
+            <div class="field-group">
+              <label class="field-label" for="fullRetirementAge">預計退休年齡</label>
+              <div class="unit-input">
+                <input id="fullRetirementAge" class="field-input" type="number" inputmode="numeric" min="18" max="100" placeholder="例如：60">
+                <span class="field-unit">歲</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fullLifeExpectancy">預計壽命</label>
+              <div class="unit-input">
+                <input id="fullLifeExpectancy" class="field-input" type="number" inputmode="numeric" min="40" max="120" placeholder="例如：85">
+                <span class="field-unit">歲</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="two-column expense-grid">
+          <div class="field-group">
+            <label class="field-label" for="fullBasicExpense">每月基本生活費 NT$</label>
+            <input id="fullBasicExpense" class="field-input money-input" type="text" inputmode="numeric" placeholder="房貸、保險、醫療等">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fullQualityExpense">每月品質生活費 NT$</label>
+            <input id="fullQualityExpense" class="field-input money-input" type="text" inputmode="numeric" placeholder="旅遊、娛樂、購物等">
+          </div>
+        </div>
+        <div class="return-rate-group">
+          <label class="field-label">退休前預估年化報酬率</label>
+          <p class="field-note">2% 假設資產成長較慢；5% 假設成長較快。這會影響倒數頁的預估時間，不會改變本頁目標金額。</p>
+          <div class="return-options">
+            <div class="return-option">
+              <input type="radio" id="fullReturnConservative" name="fullReturnRate" value="2" checked>
+              <label for="fullReturnConservative" class="return-label"><span class="return-name">保守</span><span class="return-value">2%</span></label>
+            </div>
+            <div class="return-option">
+              <input type="radio" id="fullReturnOptimistic" name="fullReturnRate" value="5">
+              <label for="fullReturnOptimistic" class="return-label"><span class="return-name">積極</span><span class="return-value">5%</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="results-grid">
+          <div class="calculation-box monthly-total-box">
+            <p class="calculation-title">每月退休生活費</p>
+            <div class="calculation-main" id="fullMonthlyExpense">NT$ 0</div>
+            <p class="calculation-note">基本生活費＋品質生活費</p>
+          </div>
+          <div class="calculation-box">
+            <p class="calculation-title">每月需要由資產支應</p>
+            <div class="calculation-main" id="fullMonthlyGap">NT$ 0</div>
+            <p class="calculation-note">每月生活費扣除退休後其他固定收入，最低以 0 計算。</p>
+          </div>
+        </div>
+        <div class="target-box">
+          <span class="target-label">您的完全退休目標</span>
+          <div class="target-value" id="fullTargetValue">NT$ 0</div>
+          <div class="target-method"><span class="target-method-label">計算方式</span><span>每年由資產支應金額 ÷ 4%</span></div>
+          <p class="target-note">約為年度需求的 25 倍；4% 法則僅供粗估參考。</p>
+        </div>
+      </div>
+
+      <div class="retirement-panel hidden" id="semiRetirementSection">
+        <h3 class="section-title">半退休設定</h3>
+        <div class="semi-planning-grid">
+          <section class="detail-card time-card">
+            <h4 class="detail-title"><span class="detail-number">01</span>時間規劃</h4>
+            <div class="field-group">
+              <label class="field-label" for="semiRetirementAge">預計半退休年齡</label>
+              <div class="unit-input">
+                <input id="semiRetirementAge" class="field-input" type="number" inputmode="numeric" min="18" max="100" placeholder="例如：50">
+                <span class="field-unit">歲</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="semiLifeExpectancy">預計壽命</label>
+              <div class="unit-input">
+                <input id="semiLifeExpectancy" class="field-input" type="number" inputmode="numeric" min="40" max="120" placeholder="例如：85">
+                <span class="field-unit">歲</span>
+              </div>
+            </div>
+          </section>
+          <section class="detail-card income-card">
+            <h4 class="detail-title"><span class="detail-number">02</span>半退休後工作收入</h4>
+            <div class="field-group">
+              <label class="field-label" for="semiWorkIncome">每月預估工作收入 NT$</label>
+              <p class="field-note">填寫半退休後預計保留的收入。</p>
+              <input id="semiWorkIncome" class="field-input money-input" type="text" inputmode="numeric" placeholder="例如：30,000">
+            </div>
+          </section>
+        </div>
+        <section class="detail-card expense-card">
+          <h4 class="detail-title"><span class="detail-number">03</span>退休後每月生活費</h4>
+          <div class="two-column expense-grid">
+            <div class="field-group">
+              <label class="field-label" for="semiBasicExpense">每月基本生活費 NT$</label>
+              <input id="semiBasicExpense" class="field-input money-input" type="text" inputmode="numeric" placeholder="房貸、保險、醫療等">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="semiQualityExpense">每月品質生活費 NT$</label>
+              <input id="semiQualityExpense" class="field-input money-input" type="text" inputmode="numeric" placeholder="旅遊、娛樂、購物等">
+            </div>
+          </div>
+        </section>
+        <section class="detail-card assumption-card">
+          <h4 class="detail-title"><span class="detail-number">04</span>投資成長假設</h4>
+          <div class="return-rate-group">
+            <label class="field-label">退休前預估年化報酬率</label>
+            <p class="field-note">2% 假設資產成長較慢；5% 假設成長較快。這會影響倒數頁的預估時間，不會改變本頁目標金額。</p>
+            <div class="return-options">
+              <div class="return-option">
+                <input type="radio" id="semiReturnConservative" name="semiReturnRate" value="2" checked>
+                <label for="semiReturnConservative" class="return-label"><span class="return-name">保守</span><span class="return-value">2%</span></label>
+              </div>
+              <div class="return-option">
+                <input type="radio" id="semiReturnOptimistic" name="semiReturnRate" value="5">
+                <label for="semiReturnOptimistic" class="return-label"><span class="return-name">積極</span><span class="return-value">5%</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="results-section">
+          <h4 class="detail-title"><span class="detail-number">05</span>試算結果</h4>
+          <div class="results-grid">
+            <div class="calculation-box monthly-total-box">
+              <p class="calculation-title">每月退休生活費</p>
+              <div class="calculation-main" id="semiMonthlyExpense">NT$ 0</div>
+              <p class="calculation-note">基本生活費＋品質生活費</p>
+            </div>
+            <div class="calculation-box">
+              <p class="calculation-title">每月需要由資產支應</p>
+              <div class="calculation-main" id="semiMonthlyGap">NT$ 0</div>
+              <p class="calculation-note">生活費扣除半退休工作收入與其他固定收入，最低以 0 計算。</p>
+            </div>
+          </div>
+        <div class="target-box">
+          <span class="target-label">您的半退休目標</span>
+          <div class="target-value" id="semiTargetValue">NT$ 0</div>
+          <div class="target-method"><span class="target-method-label">計算方式</span><span>每年由資產支應金額 ÷ 4%</span></div>
+          <p class="target-note">約為年度需求的 25 倍；4% 法則僅供粗估參考。</p>
+        </div>
+        </section>
+      </div>
+      <p class="validation-message" id="planValidation" aria-live="polite"></p>
+    </section>
+
+    <div class="navigation">
+      <a href="finance.html" class="nav-button back-button">← 上一步</a>
+      <a href="countdown.html" id="nextButton" class="nav-button next-button">下一步 →</a>
+    </div>
+    <footer class="footer">© 2026 TY Chen</footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "freeCountdown_goal_v1";
+      const BASIC_STORAGE_KEY = "freedomCountdownBasic";
+      const fullRetirement = document.getElementById("fullRetirement");
+      const semiRetirement = document.getElementById("semiRetirement");
+      const fullSection = document.getElementById("fullRetirementSection");
+      const semiSection = document.getElementById("semiRetirementSection");
+      const birthDateInput = document.getElementById("basicBirthDateInput");
+      const modeValidation = document.getElementById("modeValidation");
+      const planValidation = document.getElementById("planValidation");
+      const nextButton = document.getElementById("nextButton");
+
+      function parseMoney(value) {
+        return Number(String(value == null ? "" : value).replace(/,/g, "").replace(/[^\d.-]/g, "")) || 0;
+      }
+      function formatMoney(value) {
+        return "NT$ " + Math.round(Number(value) || 0).toLocaleString("zh-TW");
+      }
+      function formatInputMoney(input) {
+        const raw = String(input.value || "").replace(/,/g, "").replace(/[^\d]/g, "");
+        input.value = raw ? Number(raw).toLocaleString("zh-TW") : "";
+      }
+      function readData(key) {
+        try { return JSON.parse(localStorage.getItem(key) || "null"); }
+        catch (_) { return null; }
+      }
+      function loadBasicData() {
+        const basic = readData(BASIC_STORAGE_KEY);
+        if (!basic) return;
+        const birth = basic.birthDate || basic.birth || "";
+        birthDateInput.value = birth;
+        const realBirth = basic.birthDateEdited === true || (birth && birth !== "1994-01-01");
+        birthDateInput.classList.toggle("is-example", !realBirth);
+      }
+      function getMode() {
+        const selected = document.querySelector('input[name="retirementMode"]:checked');
+        return selected ? selected.value : "";
+      }
+      function getSelectedReturnRate(mode) {
+        const selector = mode === "semi" ? 'input[name="semiReturnRate"]:checked' : 'input[name="fullReturnRate"]:checked';
+        const selected = document.querySelector(selector);
+        return selected ? Number(selected.value) : 2;
+      }
+      function updateMode() {
+        const mode = getMode();
+        fullSection.classList.toggle("hidden", mode !== "full");
+        semiSection.classList.toggle("hidden", mode !== "semi");
+        modeValidation.textContent = "";
+        calculateAll();
+        saveData();
+      }
+      function calculateAll() {
+        const otherIncome = parseMoney(document.getElementById("otherRetirementIncome").value);
+        const fullMonthly = parseMoney(document.getElementById("fullBasicExpense").value) +
+          parseMoney(document.getElementById("fullQualityExpense").value);
+        const fullGap = Math.max(0, fullMonthly - otherIncome);
+        document.getElementById("fullMonthlyExpense").textContent = formatMoney(fullMonthly);
+        document.getElementById("fullMonthlyGap").textContent = formatMoney(fullGap);
+        document.getElementById("fullTargetValue").textContent = formatMoney(fullGap * 12 / 0.04);
+
+        const semiMonthly = parseMoney(document.getElementById("semiBasicExpense").value) +
+          parseMoney(document.getElementById("semiQualityExpense").value);
+        const semiWorkIncome = parseMoney(document.getElementById("semiWorkIncome").value);
+        const semiGap = Math.max(0, semiMonthly - semiWorkIncome - otherIncome);
+        document.getElementById("semiMonthlyExpense").textContent = formatMoney(semiMonthly);
+        document.getElementById("semiMonthlyGap").textContent = formatMoney(semiGap);
+        document.getElementById("semiTargetValue").textContent = formatMoney(semiGap * 12 / 0.04);
+      }
+      function saveData() {
+        const data = {
+          version: 1,
+          retirementMode: getMode(),
+          otherRetirementIncome: parseMoney(document.getElementById("otherRetirementIncome").value),
+          full: {
+            retirementAge: document.getElementById("fullRetirementAge").value,
+            lifeExpectancy: document.getElementById("fullLifeExpectancy").value,
+            basicExpense: parseMoney(document.getElementById("fullBasicExpense").value),
+            qualityExpense: parseMoney(document.getElementById("fullQualityExpense").value),
+            returnRate: getSelectedReturnRate("full")
+          },
+          semi: {
+            retirementAge: document.getElementById("semiRetirementAge").value,
+            lifeExpectancy: document.getElementById("semiLifeExpectancy").value,
+            workIncome: parseMoney(document.getElementById("semiWorkIncome").value),
+            basicExpense: parseMoney(document.getElementById("semiBasicExpense").value),
+            qualityExpense: parseMoney(document.getElementById("semiQualityExpense").value),
+            returnRate: getSelectedReturnRate("semi")
+          }
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       }
       function loadGoalData() {
         const data = readData(STORAGE_KEY);
