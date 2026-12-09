@@ -1,1 +1,150 @@
-q
+        const months = monthsToTarget(target, assets, monthly, rate);
+        const progress = target > 0 ? Math.min(100, assets / target * 100) : 100;
+        const time = target <= 0 ? "請先設定目標" : months === 0 ? "已達成" : !Number.isFinite(months) ? "增加每月投入" : `${Math.floor(months / 12)} 年${months % 12 ? ` ${months % 12} 個月` : ""}`;
+
+        const bg = ctx.createLinearGradient(0, 0, width, height);
+        bg.addColorStop(0, "#F5F7F2");
+        bg.addColorStop(1, "#E5EFF0");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(255,255,255,.72)";
+        ctx.beginPath(); ctx.roundRect(64, 64, width - 128, height - 128, 42); ctx.fill();
+        ctx.fillStyle = "#668B91";
+        ctx.font = "700 28px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText("YOUR FINANCIAL FREEDOM PLAN", 112, 160);
+        ctx.fillStyle = "#42616B";
+        ctx.font = "800 58px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText("我的自由倒數", 108, 250);
+        ctx.fillStyle = "#78858A";
+        ctx.font = "400 30px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText(mode === "semi" ? "半退休目標準備進度" : "完全退休目標準備進度", 112, 310);
+
+        ctx.fillStyle = "#42616B";
+        ctx.beginPath(); ctx.roundRect(100, 370, 1000, 350, 30); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.78)";
+        ctx.font = "500 30px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText("預估達成目標時間", 150, 450);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "800 76px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText(time, 145, 565);
+        ctx.fillStyle = "rgba(255,255,255,.8)";
+        ctx.font = "500 28px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText(`每月投入 ${money(monthly)}　｜　試算年化報酬 ${rate}%`, 150, 645);
+
+        const rows = [
+          ["自由目標金額", money(target)],
+          ["目前準備資產", money(assets)],
+          ["距離目標", money(Math.max(0, target - assets))]
+        ];
+        rows.forEach((row, index) => {
+          const y = 810 + index * 150;
+          ctx.fillStyle = "#F6F8F5";
+          ctx.beginPath(); ctx.roundRect(100, y, 1000, 112, 22); ctx.fill();
+          ctx.fillStyle = "#78858A";
+          ctx.font = "600 29px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+          ctx.fillText(row[0], 145, y + 69);
+          ctx.fillStyle = "#344247";
+          ctx.font = "800 34px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(row[1], 1050, y + 69);
+          ctx.textAlign = "left";
+        });
+        const barX = 100, barY = 1295, barW = 1000, barH = 24;
+        ctx.fillStyle = "#DCE6E3";
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 12); ctx.fill();
+        ctx.fillStyle = "#668B91";
+        ctx.beginPath(); ctx.roundRect(barX, barY, Math.max(24, barW * progress / 100), barH, 12); ctx.fill();
+        ctx.fillStyle = "#42616B";
+        ctx.font = "700 28px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText(`準備進度 ${progress.toFixed(1)}%`, 100, 1375);
+        ctx.fillStyle = "#78858A";
+        ctx.font = "400 20px -apple-system, BlinkMacSystemFont, 'Noto Sans TC', sans-serif";
+        ctx.fillText("依固定投入與報酬率試算，實際結果可能不同。", 100, 1430);
+
+        const image = $("imagePreview");
+        image.src = canvas.toDataURL("image/png");
+        $("downloadImage").href = image.src;
+        $("imageOutput").classList.add("visible");
+        $("imageOutput").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      const goal = readJson(GOAL_KEY);
+      const basic = readJson(BASIC_KEY) || {};
+      const mode = goal && goal.retirementMode === "semi" ? "semi" : "full";
+      const data = goal && goal[mode] ? goal[mode] : {};
+      const otherIncome = Math.max(0, Number(goal && goal.otherRetirementIncome) || 0);
+      const monthlyExpense = (Number(data.basicExpense) || 0) + (Number(data.qualityExpense) || 0);
+      const workIncome = mode === "semi" ? Math.max(0, Number(data.workIncome) || 0) : 0;
+      const monthlyGap = Math.max(0, monthlyExpense - otherIncome - workIncome);
+      const target = monthlyGap * 12 / 0.04;
+      const goalRate = Number(data.returnRate);
+      const saved = readJson(COUNTDOWN_KEY) || {};
+
+      $("modeBadge").textContent = mode === "semi" ? "半退休目標" : "完全退休目標";
+      $("targetResult").textContent = money(target);
+      if (!goal || !goal[mode]) $("missingGoal").hidden = false;
+      $("currentAssets").value = saved.currentAssets != null ? Number(saved.currentAssets).toLocaleString("zh-TW") : "0";
+      $("monthlySaving").value = saved.monthlySaving != null ? Number(saved.monthlySaving).toLocaleString("zh-TW") : "0";
+      $("annualReturn").value = saved.annualReturn != null ? saved.annualReturn : (Number.isFinite(goalRate) ? goalRate : 3);
+      $("targetAge").value = saved.targetAge || data.retirementAge || "";
+
+      function update() {
+        const assets = numberValue($("currentAssets"));
+        const monthly = numberValue($("monthlySaving"));
+        const rate = Math.min(20, Math.max(0, Number($("annualReturn").value) || 0));
+        const months = monthsToTarget(target, assets, monthly, rate);
+        const progress = target > 0 ? Math.min(100, assets / target * 100) : 100;
+        $("assetsResult").textContent = money(assets);
+        $("gapResult").textContent = money(Math.max(0, target - assets));
+        $("progressLabel").textContent = `${progress.toFixed(1)}%`;
+        $("progressBar").style.width = `${progress}%`;
+
+        const currentAge = (() => {
+          const value = basic.birthDate || basic.birth || "";
+          if (!value || value === "1994-01-01" && basic.birthDateEdited !== true) return null;
+          const birth = new Date(value + "T00:00:00");
+          if (Number.isNaN(birth.getTime())) return null;
+          const today = new Date();
+          return today.getFullYear() - birth.getFullYear() -
+            ((today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) ? 1 : 0);
+        })();
+        const targetAge = Number($("targetAge").value) || 0;
+        const goalYears = Number(data.retirementAge) > 0 && currentAge !== null ? Math.max(0, Number(data.retirementAge) - currentAge) : null;
+        let timeText;
+        if (target <= 0) timeText = "先設定目標";
+        else if (months === 0) timeText = "已達成";
+        else if (!Number.isFinite(months)) timeText = "增加每月投入";
+        else {
+          const years = Math.floor(months / 12);
+          const remainder = months % 12;
+          timeText = years ? `${years} 年${remainder ? ` ${remainder} 個月` : ""}` : `${months} 個月`;
+        }
+        $("timeResult").textContent = timeText;
+
+        let notes = [];
+        if (goalYears !== null) {
+          const needed = requiredMonthly(target, assets, rate, goalYears);
+          notes.push(`自由目標頁設定的退休年齡約為 ${data.retirementAge} 歲，依生日估算還有 ${goalYears} 年；若要在該年齡達標，估計每月需投入 <strong>${money(needed)}</strong>。`);
+        }
+        if (targetAge && currentAge !== null && targetAge > currentAge) {
+          const years = targetAge - currentAge;
+          const needed = requiredMonthly(target, assets, rate, years);
+          notes.push(`您設定的目標年齡為 ${targetAge} 歲（約 ${years} 年後）；依此假設，每月需投入 <strong>${money(needed)}</strong>。`);
+        }
+        $("ageMessage").innerHTML = notes.length ? notes.join("<br><br>") : "若要估算指定年齡前需要投入多少，請在上方填寫目標年齡；年齡會依基本資料中的生日計算。";
+        $("resultNote").textContent = target <= 0
+          ? "目前目標金額為 0，請檢查自由目標頁的支出與收入設定。"
+          : "採每月月底投入、固定年化報酬率估算，未納入通膨、稅費與報酬波動；實際結果可能不同。";
+        localStorage.setItem(COUNTDOWN_KEY, JSON.stringify({ currentAssets: assets, monthlySaving: monthly, annualReturn: rate, targetAge: targetAge || "" }));
+      }
+
+      [$("currentAssets"), $("monthlySaving")].forEach((input) => {
+        input.addEventListener("input", () => { formatNumberInput(input); update(); });
+      });
+      [$("annualReturn"), $("targetAge")].forEach((input) => input.addEventListener("input", update));
+      $("makeImageButton").addEventListener("click", drawResultImage);
+      update();
+    })();
+  </script>
+</body>
+</html>
