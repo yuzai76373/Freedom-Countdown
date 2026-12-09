@@ -4330,15 +4330,7 @@ function canGoNext() {
   const expense =
     getCurrentExpenseTotal();
 
-  const assets =
-    calculateAssetResults();
-
-  return (
-    income > 0 &&
-    expense > 0 &&
-    assets.totalAssets > 0
-  );
-
+  return income > 0 && expense > 0;
 }
 
 document
@@ -4354,7 +4346,7 @@ document
         event.preventDefault();
 
         alert(
-          "請至少填寫收入、支出與一項資產，再進入下一步。"
+          "請至少填寫每月收入與支出，再進入下一步。沒有資產也可以繼續設定目標。"
         );
 
       }
